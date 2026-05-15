@@ -3,20 +3,29 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CyberShield Dashboard API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: breaches
+    description: Email breach lookups
+  - name: urls
+    description: URL threat analysis
+  - name: ips
+    description: IP reputation lookups
+  - name: history
+    description: Query history
+  - name: dashboard
+    description: Dashboard stats
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,152 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /breaches/check:
+    post:
+      operationId: checkEmailBreach
+      tags: [breaches]
+      summary: Check email for data breaches
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailInput"
+      responses:
+        "200":
+          description: Breach results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BreachResult"
+
+  /urls/analyze:
+    post:
+      operationId: analyzeUrl
+      tags: [urls]
+      summary: Analyze URL for malware/phishing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UrlInput"
+      responses:
+        "200":
+          description: URL analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UrlAnalysisResult"
+
+  /ips/lookup:
+    post:
+      operationId: lookupIp
+      tags: [ips]
+      summary: Look up IP reputation and geolocation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IpInput"
+      responses:
+        "200":
+          description: IP lookup result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IpResult"
+
+  /history:
+    get:
+      operationId: getHistory
+      tags: [history]
+      summary: Get all query history
+      responses:
+        "200":
+          description: List of history entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HistoryEntry"
+    delete:
+      operationId: clearHistory
+      tags: [history]
+      summary: Clear all query history
+      responses:
+        "200":
+          description: History cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /history/{id}:
+    delete:
+      operationId: deleteHistoryEntry
+      tags: [history]
+      summary: Delete a single history entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Entry deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics summary
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-threats:
+    get:
+      operationId: getRecentThreats
+      tags: [dashboard]
+      summary: Get recent threat activity feed
+      responses:
+        "200":
+          description: Recent threats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ThreatActivity"
+
+  /dashboard/threat-breakdown:
+    get:
+      operationId: getThreatBreakdown
+      tags: [dashboard]
+      summary: Get threat type breakdown for charts
+      responses:
+        "200":
+          description: Threat breakdown data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ThreatBreakdownItem"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +189,194 @@ components:
       required:
         - status
 
+    EmailInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+
+    UrlInput:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+
+    IpInput:
+      type: object
+      required: [ip]
+      properties:
+        ip:
+          type: string
+
+    BreachResult:
+      type: object
+      required: [email, breached, breaches]
+      properties:
+        email:
+          type: string
+        breached:
+          type: boolean
+        breachCount:
+          type: ["integer", "null"]
+        breaches:
+          type: array
+          items:
+            $ref: "#/components/schemas/BreachEntry"
+        error:
+          type: ["string", "null"]
+
+    BreachEntry:
+      type: object
+      required: [name, domain, breachDate]
+      properties:
+        name:
+          type: string
+        domain:
+          type: string
+        breachDate:
+          type: string
+        description:
+          type: ["string", "null"]
+        dataClasses:
+          type: array
+          items:
+            type: string
+        pwnCount:
+          type: ["integer", "null"]
+
+    UrlAnalysisResult:
+      type: object
+      required: [url, status, riskLevel]
+      properties:
+        url:
+          type: string
+        status:
+          type: string
+          enum: [safe, suspicious, dangerous, pending, error]
+        riskLevel:
+          type: string
+          enum: [low, medium, high, unknown]
+        totalEngines:
+          type: ["integer", "null"]
+        maliciousCount:
+          type: ["integer", "null"]
+        harmlessCount:
+          type: ["integer", "null"]
+        suspiciousCount:
+          type: ["integer", "null"]
+        detectedEngines:
+          type: array
+          items:
+            type: string
+        analysisId:
+          type: ["string", "null"]
+        reputation:
+          type: ["integer", "null"]
+        error:
+          type: ["string", "null"]
+
+    IpResult:
+      type: object
+      required: [ip]
+      properties:
+        ip:
+          type: string
+        country:
+          type: ["string", "null"]
+        countryCode:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        region:
+          type: ["string", "null"]
+        isp:
+          type: ["string", "null"]
+        org:
+          type: ["string", "null"]
+        asn:
+          type: ["string", "null"]
+        abuseScore:
+          type: ["integer", "null"]
+        isAbusive:
+          type: ["boolean", "null"]
+        totalReports:
+          type: ["integer", "null"]
+        lat:
+          type: ["number", "null"]
+        lon:
+          type: ["number", "null"]
+        error:
+          type: ["string", "null"]
+
+    HistoryEntry:
+      type: object
+      required: [id, type, query, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [email, url, ip]
+        query:
+          type: string
+        result:
+          type: ["string", "null"]
+        riskLevel:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    DashboardStats:
+      type: object
+      required: [totalScans, emailBreaches, maliciousUrls, abusiveIps, safeScans]
+      properties:
+        totalScans:
+          type: integer
+        emailBreaches:
+          type: integer
+        maliciousUrls:
+          type: integer
+        abusiveIps:
+          type: integer
+        safeScans:
+          type: integer
+        scansToday:
+          type: integer
+        threatRate:
+          type: number
+
+    ThreatActivity:
+      type: object
+      required: [id, type, query, riskLevel, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [email, url, ip]
+        query:
+          type: string
+        riskLevel:
+          type: string
+        createdAt:
+          type: string
+
+    ThreatBreakdownItem:
+      type: object
+      required: [name, value, color]
+      properties:
+        name:
+          type: string
+        value:
+          type: integer
+        color:
+          type: string
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
