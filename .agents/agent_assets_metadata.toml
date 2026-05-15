@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "wcalwFnS0J1l6tCGZvLij"
+uri = "file://README.md"
+type = "text"
+title = "README — APIs requeridas"
