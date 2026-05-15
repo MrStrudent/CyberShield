@@ -1,0 +1,130 @@
+Quiero crear una aplicación web llamada “CyberShield Dashboard”, una plataforma moderna de ciberseguridad enfocada en monitoreo y análisis de amenazas utilizando APIs reales.
+
+Tecnologías:
+- Frontend: React + Vite + Tailwind CSS
+- Backend: Node.js + Express
+- Base de datos: PostgreSQL o SQLite
+- Gráficas: Chart.js o Recharts
+
+Objetivo:
+Construir un dashboard de ciberseguridad profesional, modular y visualmente moderno, donde los usuarios puedan analizar correos filtrados, URLs sospechosas, reputación de IPs y estadísticas de amenazas en tiempo real.
+
+APIs a integrar:
+- Have I Been Pwned API
+- VirusTotal API
+- AbuseIPDB API
+- IPInfo API
+
+Funciones principales:
+1. Verificador de correos filtrados:
+   - El usuario ingresa un correo electrónico.
+   - Mostrar si apareció en filtraciones.
+   - Mostrar fecha de filtración y datos comprometidos.
+
+2. Analizador de URLs:
+   - El usuario pega una URL.
+   - Analizar si contiene malware o phishing.
+   - Mostrar reputación y nivel de riesgo.
+   - Mostrar cantidad de detecciones antivirus.
+   - Mostrar motores que detectaron amenazas.
+
+3. Consulta de IP:
+   - Mostrar geolocalización.
+   - ISP.
+   - País.
+   - Reputación básica.
+   - Información ASN.
+
+4. Dashboard principal:
+   - Estadísticas visuales.
+   - Gráficas.
+   - Amenazas recientes.
+   - Actividad del sistema.
+
+5. Historial de consultas:
+   - Guardar búsquedas realizadas.
+   - Mostrar historial en tablas.
+
+Integración específica con VirusTotal:
+Usar los siguientes endpoints:
+- POST /urls → enviar URL para análisis.
+- GET /analyses/{id} → obtener resultados del análisis.
+- GET /ip_addresses/{ip} → reputación y análisis de IP.
+- GET /domains/{domain} → análisis de dominios.
+
+Flujo correcto para análisis de URLs:
+1. El usuario envía una URL.
+2. El backend hace POST /urls a VirusTotal.
+3. VirusTotal devuelve un analysis_id.
+4. El backend consulta GET /analyses/{id}.
+5. El frontend muestra:
+   - detecciones
+   - reputación
+   - nivel de riesgo
+   - motores antivirus
+   - estado seguro/sospechoso/peligroso
+
+Diseño:
+- Estilo moderno tipo dashboard de ciberseguridad.
+- Dark mode.
+- UI futurista/cyberpunk.
+- Responsive.
+- Tarjetas visuales.
+- Sidebar de navegación.
+- Indicadores visuales de riesgo:
+  - verde = seguro
+  - amarillo = sospechoso
+  - rojo = peligroso
+
+Estructura recomendada:
+- /client → frontend React
+- /server → backend Express
+- /routes → rutas API
+- /controllers → lógica
+- /services → integración APIs
+- /components → componentes reutilizables
+- /pages → vistas
+- /charts → gráficas
+- /styles → estilos globales
+
+Servicios backend sugeridos:
+- virustotalService.js
+- urlScanner.js
+- ipService.js
+- breachService.js
+
+Requisitos importantes:
+- Usar variables de entorno (.env) para API keys.
+- Nunca exponer claves en frontend.
+- Código modular y limpio.
+- Separar frontend y backend.
+- Crear componentes reutilizables.
+- Manejar errores de APIs correctamente.
+- Agregar loaders mientras se consultan APIs.
+- Agregar comentarios importantes al código.
+- Implementar cache básico para evitar demasiadas consultas a VirusTotal.
+- Guardar historial local de consultas.
+
+Primera tarea:
+Genera la estructura inicial completa del proyecto incluyendo:
+- frontend React + Tailwind
+- backend Express
+- conexión frontend-backend
+- ejemplo de endpoint API
+- ejemplo de dashboard visual
+- sidebar
+- navbar
+- tarjetas de estadísticas
+- ejemplo de gráfica
+- ejemplo de página de análisis de URLs
+- ejemplo de tabla de historial
+- instrucciones para ejecutar en Replit
+
+Después iremos agregando:
+- integración real de APIs
+- autenticación
+- historial persistente
+- sistema de alertas
+- exportación de reportes
+- análisis de archivos
+- mapas de amenazas
